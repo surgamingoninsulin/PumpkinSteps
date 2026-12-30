@@ -1,0 +1,59 @@
+name: Build and release
+
+# Runs on every push to main and can be started by hand from the Actions tab.
+# It publishes a release only when the version in mod.json has no release yet,
+# so bump "Version" in mod.json to ship a new one.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Read version from mod.json
+        id: meta
+        run: |
+          version=$(jq -r '.Version' mod.json)
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "mod.json has no Version field" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "zip=PumpkinSteps-$version.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.meta.outputs.tag }} already exists, nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build zip
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          zip -r "${{ steps.meta.outputs.zip }}" mod.json content.json sounds
+          unzip -l "${{ steps.meta.outputs.zip }}"
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.meta.outputs.tag }}" "${{ steps.meta.outputs.zip }}" \
+            --title "PumpkinSteps ${{ steps.meta.outputs.version }}" \
+            --target "${{ github.sha }}" \
+            --generate-notes
