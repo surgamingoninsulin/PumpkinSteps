@@ -1,0 +1,718 @@
+{
+  // Footsteps: every step PumpkinLoader looks at the ground under the player and plays a
+  // random sound of the matching type (never the same file twice in a row).
+  //
+  // How the sound type is chosen, in this order:
+  //  1. "Buildings": inside a building its "Floor" type is used.
+  //     - Rugs and carpets in it (a "CarpetWords" word in their name) use "CarpetSound" when "Carpet": true.
+  //     - "has_stairs": true -> its stairs use the "stair" type. Stairs are found by name ("StairWords")
+  //       or by movement: walking upward steeply on flat treads = stairs (a ramp or hill is slanted).
+  //     - "Match" = text in the building's name OR its 3D model name, as the log / the console
+  //       command "ground" show it: actor=Pumpkin_Bar_C_0 -> "Pumpkin_Bar", mesh=House_Country_1 ->
+  //       "House_Country". A list ["A", "B"] matches either. The first building that matches wins.
+  //  2. Outdoor stairs (Stone_Stairs, Stairs_Large): "StairSound", or "" = by their material
+  //     via "Surfaces" (Stairs_Large_Clay -> clay -> stone).
+  //  3. "Surfaces": keywords checked against the ground's names, top to bottom, first match wins.
+  //  4. "Default".
+  // New grounds are written to PumpkinLoader.log once; "ground" in the console shows the current one.
+  // Sound types = the folders in "Sounds" (all inside the sounds folder).
+  //
+  // Building names come from the game's files. Floors marked "guess" are not checked in the game yet.
+  "Changes": [
+    {
+      "Action": "Footsteps",
+      "Sounds": {
+        "cloth": "sounds/cloth",
+        "grass": "sounds/grass",
+        "gravel": "sounds/gravel",
+        "sand": "sounds/sand",
+        "snow": "sounds/snow",
+        "stone": "sounds/stone",
+        "wood": "sounds/wood"
+      },
+      "Buildings": {
+        // ---------- Pumpkinvale ----------
+        "bar": {
+          "Match": "Pumpkin_Bar",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "school": {
+          "Match": "Pumpkin_School",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "clinic": {
+          "Match": "Pumpkin_Clinic",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "animal_vet": {
+          "Match": "Pumpkin_Vet",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "mayor_office": {
+          "Match": "Pumpkin_Mayors_Office",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "carpenter": {
+          "Match": "Pumpkin_Carpentry_Shop",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "furniture": {
+          "Match": "Pumpkinvale_Furniture_Shop",
+          "Floor": "cloth",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "home_improvement": {
+          "Match": "Home_Ext_Pumpkin",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "music": {
+          "Match": "Music_Store_Pumpkin",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "salon": {
+          "Match": "Salon_Pumpkin",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "library": {
+          "Match": "Pumkin_Library",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "animal_shop": {
+          "Match": "Pumpkin_Animal_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "blacksmith": {
+          "Match": "Pumpkin_BlackSmith",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "cafe": {
+          "Match": "Pumpkin_Cafe",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "church": {
+          "Match": "Pumpkin_Church",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "clothing_shop": {
+          "Match": "Pumpkin_Clothing_Shop",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "farm_shop": {
+          "Match": "Pumpkin_Farm_Shop",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "flower_shop": {
+          "Match": "Pumpkin_Flower_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "jewelry": {
+          "Match": "Pumpkin_Jewelry",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "post_office": {
+          "Match": "Pumpkin_PostOffice",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "sheriff": {
+          "Match": "Pumpkin_Sheriff",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "pumpkin_houses": {
+          "Match": "Pumpkin_Residential",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        // ---------- Diamond Falls (floors copied from the Pumpkinvale shop of the same kind: guess) ----------
+        "diamond_clinic": {
+          "Match": "Diamond_Falls_Clinic",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_salon": {
+          "Match": "Diamond_Salon",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_animal_shop": {
+          "Match": "Diamond_Animal_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_bar": {
+          "Match": "Diamond_Bar",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "diamond_blacksmith": {
+          "Match": "Diamond_BlackSmith",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_clothing_shop": {
+          "Match": "Diamond_Clothing_Shop",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_diner": {
+          "Match": "Diamond_Diner",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_restaurant": {
+          "Match": "Diamond_Restaurant",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_church": {
+          "Match": "Diamond_Falls_Church",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_mayor_office": {
+          "Match": "Diamond_Falls_Mayor_Office",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "diamond_farm_shop": {
+          "Match": "Diamond_Farm_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_flower_shop": {
+          "Match": "Diamond_Flower_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_furniture": {
+          "Match": "Diamond_Furniture_Shop",
+          "Floor": "cloth",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_home_improve": {
+          "Match": "Diamond_Home_Ext",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_wallpaper": {
+          "Match": "Diamond_Wallpaper_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_jewelry": {
+          "Match": "Diamond_Jewelry",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_library": {
+          "Match": "Diamond_Library",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_post_office": {
+          "Match": "Diamond_Post_Office",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_vet": {
+          "Match": "Diamond_Vet",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "diamond_carpenter": {
+          "Match": "Diamond_Carpentry_Shop",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        // ---------- Wahoo (floors copied from the Pumpkinvale shop of the same kind: guess) ----------
+        "wahoo_clinic": {
+          "Match": "Wahoo_Clinic",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_salon": {
+          "Match": "Salon_Wahoo",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_music": {
+          "Match": "Music_Store_Wahoo",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_home_improve": {
+          "Match": "Home_Ext_Wahoo",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_animal_shop": {
+          "Match": "Wahoo_Animal_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_bar": {
+          "Match": "Wahoo_Bar",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "wahoo_blacksmith": {
+          "Match": "Wahoo_Blacksmith",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_church": {
+          "Match": "Wahoo_Church",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_clothing_shop": {
+          "Match": "Wahoo_Clothing_Shop",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_farm_shop": {
+          "Match": "Wahoo_Farm_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_flower_shop": {
+          "Match": "Wahoo_Flower_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_furniture": {
+          "Match": "Wahoo_Furniture_Shop",
+          "Floor": "cloth",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_jewelry": {
+          "Match": "Wahoo_Jewelry",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_library": {
+          "Match": "Wahoo_Library",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_mayor_office": {
+          "Match": "Wahoo_Mayors_Office",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "wahoo_post_office": {
+          "Match": "Wahoo_PostOffice",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_restaurant": {
+          "Match": "Wahoo_Restuarant",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        }, // the game spells it "Restuarant"
+        "wahoo_school": {
+          "Match": "Wahoo_School",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "wahoo_sheriff": {
+          "Match": "Wahoo_Sheriff",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_vet": {
+          "Match": "Wahoo_Vet",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_carpenter": {
+          "Match": "Wahoo_Carpentry_Shop",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "wahoo_temple": {
+          "Match": "Wahoo_Temple",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "stone"
+        }, // guess
+        "wahoo_houses": {
+          "Match": "Wahoo_Residential",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        }, // guess
+        // ---------- Spoonie and others (guess) ----------
+        "spoonie_clinic": {
+          "Match": "Spoonie_Clinic",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "spoonie_mayor": {
+          "Match": "Spoonie_Mayor",
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "spoonie_theater": {
+          "Match": "Spoonie_Theater",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "spoonie_pet_shop": {
+          "Match": "Spoonie_PetShop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "spoonie_photo_shop": {
+          "Match": "Spoonie_PhotoShop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "spoonie_houses": {
+          "Match": "Spoonie_Residential",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "frogman_shop": {
+          "Match": "Frogman_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "farming_shop": {
+          "Match": "Farming_Shop",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "museum": {
+          "Match": [
+            "Museum_Main",
+            "Museum_Fish"
+          ],
+          "Floor": "stone",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "stone"
+        },
+        "bug_museum": {
+          "Match": "Museum_Bug_House",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "greenhouse": {
+          "Match": [
+            "Museum_Greenhouse",
+            "Greenhouse_"
+          ],
+          "Floor": "gravel",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "stone"
+        },
+        "gelfie_house": {
+          "Match": "Gelfie_House",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "cabin": {
+          "Match": "Cabin",
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "kiosk": {
+          "Match": "Jounce_Kiosk",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "processor_shed": {
+          "Match": "Processor_Shed",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        // ---------- the player's farm ----------
+        "player_house": {
+          "Match": [
+            "Player_House",
+            "House_Country",
+            "House_Eastern",
+            "House_Spanish"
+          ],
+          "Floor": "wood",
+          "Carpet": true,
+          "has_stairs": true,
+          "stair": "wood"
+        },
+        "barn": {
+          "Match": [
+            "Barn_BP",
+            "Barn_Nice",
+            "Barn_Shop"
+          ],
+          "Floor": "gravel",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        }, // guess: hay / dirt floor
+        "coop": {
+          "Match": [
+            "Coop_BP",
+            "Coop_Large",
+            "Coop_Small"
+          ],
+          "Floor": "gravel",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        }, // guess
+        "pet_house": {
+          "Match": "Pet_House",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        },
+        "storage_shed": {
+          "Match": "Storage_Shed",
+          "Floor": "wood",
+          "Carpet": false,
+          "has_stairs": false,
+          "stair": "wood"
+        }
+      },
+      "CarpetWords": [
+        "rug",
+        "carpet"
+      ],
+      "CarpetSound": "cloth",
+      "StairWords": [
+        "stair"
+      ],
+      "StairSound": "",
+      "Surfaces": {
+        "cloth": [
+          "carpet",
+          "rug",
+          "cloth",
+          "fabric"
+        ],
+        "snow": [
+          "snow",
+          "ice"
+        ],
+        "sand": [
+          "sand",
+          "beach"
+        ],
+        "stone": [
+          "stone",
+          "rock",
+          "cobble",
+          "brick",
+          "concrete",
+          "tile",
+          "pave",
+          "road",
+          "street",
+          "marble",
+          "cliff",
+          "clay",
+          "terracotta"
+        ],
+        "wood": [
+          "wood",
+          "plank",
+          "deck",
+          "pier",
+          "dock"
+        ],
+        "gravel": [
+          "gravel",
+          "dirt",
+          "soil",
+          "mud"
+        ],
+        "grass": [
+          "grass",
+          "lawn",
+          "landscape"
+        ]
+      },
+      "Default": "grass",
+      "Volume": 0.3,
+      "StepDistance": 195,
+      "MuteGameFootsteps": true
+    }
+  ]
+}
