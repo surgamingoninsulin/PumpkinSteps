@@ -1,6 +1,8 @@
 {
   "Name": "PumkinSteps",
   "Version": "1.0.0",
+  "LoaderVersion": "0.7.0",
+  "GameVersion": "1.0.6",
   "Author": "SurGamingOnInsulin",
   "Description": "Footstep sounds that match the ground: stone, grass, wood, sand, snow, gravel, cloth.",
   "Enabled": true
