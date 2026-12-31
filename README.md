@@ -9,6 +9,7 @@ This is a content mod, so it has no DLL. It only holds a `content.json` and soun
 | | |
 |---|---|
 | Mod version | 1.0.0 |
+| PumpkinLoader | 0.7.0 or newer |
 | Pumpkin Days | 1.0.6 |
 
 ## Install
