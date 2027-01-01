@@ -1,15 +1,22 @@
 name: Build and release
 
-# Runs on every push to main and can be started by hand from the Actions tab.
-# It publishes a release only when the version in mod.json has no release yet,
-# so bump "Version" in mod.json to ship a new one.
+# Every push to main that changes a file releases a new version (README/LICENSE/workflow-only
+# pushes don't). The version is "Version" in mod.json: if it already has a release, the last
+# number goes up by one (1.0.0 -> 1.0.1) and that change is committed back, so run `git pull`
+# before your next push. To jump to 1.1.0 yourself, set it in mod.json and push.
+# Can also be started by hand from the Actions tab.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "LICENSE", ".github/**"]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -18,42 +25,49 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      - name: Read version from mod.json
+      - name: Pick the version
         id: meta
-        run: |
-          version=$(jq -r '.Version' mod.json)
-          if [ -z "$version" ] || [ "$version" = "null" ]; then
-            echo "mod.json has no Version field" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-          echo "zip=PumpkinSteps-$version.zip" >> "$GITHUB_OUTPUT"
-
-      - name: Skip if this version is already released
-        id: check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "${{ steps.meta.outputs.tag }}" >/dev/null 2>&1; then
-            echo "Release ${{ steps.meta.outputs.tag }} already exists, nothing to do."
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+          v=$(sed -nE 's/.*"Version"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p' mod.json | head -n1)
+          [ -n "$v" ] || { echo "mod.json has no Version field" >&2; exit 1; }
+          bumped=false
+          while gh release view "v$v" >/dev/null 2>&1; do
+            IFS=. read -r a b c <<< "$v"
+            v="$a.${b:-0}.$(( ${c:-0} + 1 ))"
+            bumped=true
+          done
+          if $bumped; then
+            sed -i -E "0,/(\"Version\"[[:space:]]*:[[:space:]]*\")[^\"]*\"/s//\1$v\"/" mod.json
           fi
+          echo "Version: $v (raised: $bumped)"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "bumped=$bumped" >> "$GITHUB_OUTPUT"
+          echo "zip=PumpkinSteps-$v.zip" >> "$GITHUB_OUTPUT"
 
       - name: Build zip
-        if: steps.check.outputs.exists == 'false'
         run: |
           zip -r "${{ steps.meta.outputs.zip }}" mod.json content.json sounds
           unzip -l "${{ steps.meta.outputs.zip }}"
 
+      - name: Commit the new version
+        id: commit
+        run: |
+          if [ "${{ steps.meta.outputs.bumped }}" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add mod.json
+            git commit -m "Version ${{ steps.meta.outputs.version }} [skip ci]"
+            git push origin HEAD:main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Publish release
-        if: steps.check.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.meta.outputs.tag }}" "${{ steps.meta.outputs.zip }}" \
+          gh release create "v${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.zip }}" \
             --title "PumpkinSteps ${{ steps.meta.outputs.version }}" \
-            --target "${{ github.sha }}" \
+            --target "${{ steps.commit.outputs.sha }}" \
             --generate-notes
