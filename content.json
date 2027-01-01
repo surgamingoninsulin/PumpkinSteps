@@ -676,6 +676,9 @@
           "beach"
         ],
         "stone": [
+          // PumpkinExpanded's greenhouse floor (only there when that mod is installed; without it
+          // this never matches and the normal sound plays)
+          "pe_greenhouse_stone_floor",
           "stone",
           "rock",
           "cobble",
