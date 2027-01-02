@@ -3,7 +3,9 @@
   "Version": "1.0.1",
   "LoaderVersion": "0.7.0",
   "GameVersion": "1.0.6",
-  "Author": "SurGamingOnInsulin",
+  "Authors": ["SurGamingOnInsulin"],
+  "Website": "https://github.com/surgamingoninsulin/PumpkinSteps",
+  "Issues": "https://github.com/surgamingoninsulin/PumpkinSteps/issues",
   "Description": "Footstep sounds that match the ground: stone, grass, wood, sand, snow, gravel, cloth.",
   "Dependencies": ["PumpkinDebug"],
   "Enabled": true
